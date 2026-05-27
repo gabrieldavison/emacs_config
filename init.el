@@ -88,7 +88,10 @@
   :bind
   ;; Toggle NeoTree with F8 (same as VSCode: Cmd+B / Ctrl+B)
   ("<f8>" . neotree-toggle)
-  ("C-c n" . neotree-toggle))
+  ("C-c n" . neotree-toggle)
+  :init
+  ;; Open NeoTree on startup (after frame is ready)
+  (add-hook 'window-setup-hook #'neotree-show))
 
 ;; Optional: all-the-icons makes NeoTree look much prettier (like VSCode icons)
 (use-package all-the-icons
