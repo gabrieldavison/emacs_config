@@ -10,6 +10,22 @@
 
 (setq ring-bell-function 'ignore)
 
+;; Silence noisy native-compilation warnings from third-party packages
+(setq native-comp-async-report-warnings-errors 'silent)
+
+;; Thicker, mouse-draggable window dividers (used to resize NeoTree, etc.)
+(setq window-divider-default-places t
+      window-divider-default-right-width 4
+      window-divider-default-bottom-width 1)
+(window-divider-mode 1)
+
+;; Clickable tabs at the top of the frame (C-x t 2 to open, C-x t 0 to close)
+(tab-bar-mode 1)
+
+;; Smooth pixel-level scrolling with trackpad / mouse wheel
+(when (fboundp 'pixel-scroll-precision-mode)
+  (pixel-scroll-precision-mode 1))
+
 ;; Start directly in *scratch* instead of the GNU Emacs welcome screen.
 (setq inhibit-startup-screen t
       ;; Start with only the *scratch* buffer visible.
@@ -75,6 +91,8 @@
   (setq neo-window-position 'left)
   ;; Set width of the sidebar
   (setq neo-window-width 26)
+  ;; Allow resizing the NeoTree window by dragging its divider
+  (setq neo-window-fixed-size nil)
   ;; Show hidden files
   (setq neo-show-hidden-files t)
   ;; Use nice icons if all-the-icons is available
@@ -196,10 +214,43 @@
 (use-package go-eldoc
   :hook (go-mode . go-eldoc-setup))
 
+;; ============================================================
+;; Completion stack: Vertico + Orderless + Consult + Marginalia
+;; - Vertico:    vertical minibuffer UI
+;; - Orderless:  fuzzy / space-separated matching
+;; - Consult:    enhanced search commands (ripgrep, line, buffer, etc.)
+;; - Marginalia: rich annotations in the minibuffer
+;; ============================================================
+(use-package vertico
+  :ensure t
+  :init (vertico-mode))
+
+(use-package orderless
+  :ensure t
+  :custom
+  (completion-styles '(orderless basic))
+  (completion-category-overrides '((file (styles basic partial-completion)))))
+
+(use-package marginalia
+  :ensure t
+  :init (marginalia-mode))
+
+(use-package consult
+  :ensure t
+  :bind
+  (("C-s"   . consult-line)            ;; fuzzy search in current buffer
+   ("C-x b" . consult-buffer)          ;; switch buffer with preview
+   ("M-y"   . consult-yank-pop)        ;; browse kill ring
+   ("C-c r" . consult-ripgrep)         ;; project-wide content search
+   ("C-c f" . consult-find)))          ;; project-wide filename search
+
 ;; For project management
 (use-package projectile
   :diminish projectile-mode
-  :config (projectile-mode)
+  :config
+  (projectile-mode)
+  ;; When switching projects, open NeoTree at the project root
+  (setq projectile-switch-project-action 'neotree-projectile-action)
   :bind-keymap ("C-c p" . projectile-command-map))
 
 ;; Git porcelain inside Emacs
