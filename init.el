@@ -32,17 +32,30 @@
       initial-buffer-choice t)
 
 
-(setq backup-directory-alist
-      `((".*" . "~/.emacs.d/backup")))
-(setq auto-save-file-name-transforms
-      `((".*" "~/.emacs.d/backup" t)))
+;; Backup settings — keep history, don't delink hardlinks
+(setq backup-by-copying t
+      delete-old-versions t
+      version-control t
+      kept-new-versions 20
+      kept-old-versions 5)
 
-;; Backup settings
-(setq backup-by-copying t     ; Don't delink hardlinks
-      delete-old-versions t   ; Clean up the backups
-      version-control t       ; Use version numbers
-      kept-new-versions 20    ; Keep some new versions
-      kept-old-versions 5)    ; And some old ones
+;; no-littering: redirect backups, auto-saves, lock files, package caches,
+;; recentf, savehist, projectile bookmarks, etc. into ~/.emacs.d/var/ and etc/
+;; instead of cluttering ~/.emacs.d/ root or sitting next to edited files.
+(use-package no-littering
+  :ensure t
+  :config
+  ;; Send auto-save files to var/ as well (no-littering doesn't do this by default)
+  (setq auto-save-file-name-transforms
+        `((".*" ,(no-littering-expand-var-file-name "auto-save/") t)))
+  ;; Lock files (.#filename) — also redirect into var/ instead of next to source
+  (when (boundp 'lock-file-name-transforms)
+    (setq lock-file-name-transforms
+          `((".*" ,(no-littering-expand-var-file-name "lock-files/") t))))
+  ;; Move the custom-set-variables block out of init.el into its own file
+  (setq custom-file (no-littering-expand-etc-file-name "custom.el"))
+  (when (file-exists-p custom-file)
+    (load custom-file)))
 
 
 
